@@ -20,13 +20,13 @@ Please read our [Code of Conduct](CODE_OF_CONDUCT.md) before participating. We e
 
 2. **Clone Your Fork**  
    ```bash
-   git clone https://github.com/WilsonHuang080705/term-kit.git
+   git clone https://github.com/matrixjuan748/term-kit.git
    cd term-kit
    ```
 
 3. **Set Upstream**  
    ```bash
-   git remote add upstream https://github.com/WilsonHuang080705/term-kit.git
+   git remote add upstream https://github.com/matrixjuan748/term-kit.git
    ```
 
 4. **Install Dependencies**  
