@@ -18,13 +18,21 @@ concurrency:
 
 jobs:
   cross-platform:
+    name: ${{ matrix.rust_target }} (${{ matrix.platform }})
     strategy:
       fail-fast: false
       matrix:
-        platform: [ubuntu-latest, macos-latest, windows-latest]
+        # Keep in sync with `[dist].targets` in dist-workspace.toml
         include:
           - platform: ubuntu-latest
             rust_target: x86_64-unknown-linux-gnu
+          - platform: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-gnu
+          - platform: ubuntu-latest
+            rust_target: x86_64-unknown-linux-musl
+            musl: true
+          - platform: macos-latest
+            rust_target: aarch64-apple-darwin
           - platform: macos-latest
             rust_target: x86_64-apple-darwin
           - platform: windows-latest
@@ -32,8 +40,17 @@ jobs:
 
     runs-on: ${{ matrix.platform }}
 
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+
     steps:
     - uses: actions/checkout@v4
+
+    - name: Install musl toolchain
+      if: matrix.musl
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y musl-tools
 
     - name: Setup Rust toolchain
       uses: actions-rust-lang/setup-rust-toolchain@v1
@@ -46,10 +63,10 @@ jobs:
       run: cargo fmt --all -- --check
 
     - name: Build
-      run: cargo build --verbose
+      run: cargo build --verbose --target ${{ matrix.rust_target }}
 
     - name: Run tests
-      run: cargo test --verbose
+      run: cargo test --verbose --target ${{ matrix.rust_target }}
 
     - name: Clippy check
-      run: cargo clippy --all-targets -- -D warnings -D clippy::unwrap_used
+      run: cargo clippy --all-targets --target ${{ matrix.rust_target }} -- -D warnings -D clippy::unwrap_used
